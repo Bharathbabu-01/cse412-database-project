@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Assignment 04</title>
+</head>
+<body>
+
+<h1>Assignment 04 : Index Performance Demo</h1>
+
+<table width="100%">
+  <tr>
+    <td valign="top" width="50%">
+      <h2>Search without Indexing</h2>
+
+      <b>Search Option 01 : Students by Major (single table)</b><br><br>
+      <select id="s1">
+        <option>Computer Science</option>
+        <option>Mathematics</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Engineering</option>
+        <option>Business</option>
+        <option>Psychology</option>
+        <option>History</option>
+        <option>English</option>
+      </select>
+      <button onclick="search('no_index','single','s1','t1','r1')">Submit</button>
+      <br>
+      Query Execution Time: <b id="t1">:</b> ms
+      <br>
+      <div id="r1"></div>
+
+      <br>
+      <b>Search Option 02 : Students + Enrollments by Instructor (join)</b><br><br>
+      <select id="s2">
+        <option>Dr. Smith</option>
+        <option>Dr. Johnson</option>
+        <option>Dr. Williams</option>
+        <option>Dr. Brown</option>
+        <option>Dr. Jones</option>
+        <option>Prof. Garcia</option>
+        <option>Prof. Miller</option>
+        <option>Prof. Davis</option>
+        <option>Prof. Wilson</option>
+        <option>Prof. Anderson</option>
+      </select>
+      <button onclick="search('no_index','join','s2','t2','r2')">Submit</button>
+      <br>
+      Query Execution Time: <b id="t2">:</b> ms
+      <br>
+      <div id="r2"></div>
+    </td>
+
+    <td valign="top" width="50%">
+      <h2>Search with Indexing</h2>
+
+      <b>Search Option 01 : Students by Major (single table)</b><br><br>
+      <select id="s3">
+        <option>Computer Science</option>
+        <option>Mathematics</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Engineering</option>
+        <option>Business</option>
+        <option>Psychology</option>
+        <option>History</option>
+        <option>English</option>
+      </select>
+      <button onclick="search('with_index','single','s3','t3','r3')">Submit</button>
+      <br>
+      Query Execution Time: <b id="t3">:</b> ms
+      <br>
+      <div id="r3"></div>
+
+      <br>
+      <b>Search Option 02 : Students + Enrollments by Instructor (join)</b><br><br>
+      <select id="s4">
+        <option>Dr. Smith</option>
+        <option>Dr. Johnson</option>
+        <option>Dr. Williams</option>
+        <option>Dr. Brown</option>
+        <option>Dr. Jones</option>
+        <option>Prof. Garcia</option>
+        <option>Prof. Miller</option>
+        <option>Prof. Davis</option>
+        <option>Prof. Wilson</option>
+        <option>Prof. Anderson</option>
+      </select>
+      <button onclick="search('with_index','join','s4','t4','r4')">Submit</button>
+      <br>
+      Query Execution Time: <b id="t4">:</b> ms
+      <br>
+      <div id="r4"></div>
+    </td>
+  </tr>
+</table>
+
+<script>
+  async function search(mode, type, selectId, timeId, tableId) {
+    const q = document.getElementById(selectId).value;
+    document.getElementById(timeId).textContent = '...';
+    document.getElementById(tableId).innerHTML = '';
+
+    const res = await fetch(`/search/${mode}/${type}?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+
+    document.getElementById(timeId).textContent = data.time;
+
+    if (!data.results.length) {
+      document.getElementById(tableId).innerHTML = 'No results found.';
+      return;
+    }
+
+    let html = '<table border="1"><tr>';
+    data.columns.forEach(c => { html += `<th>${c}</th>`; });
+    html += '</tr>';
+    data.results.forEach(row => {
+      html += '<tr>';
+      row.forEach(cell => { html += `<td>${cell}</td>`; });
+      html += '</tr>';
+    });
+    html += '</table>';
+    document.getElementById(tableId).innerHTML = html;
+  }
+</script>
+
+</body>
+</html>
